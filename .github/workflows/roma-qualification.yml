@@ -50,6 +50,7 @@ jobs:
         uses: tomato-bazel/setup-tbzl/roma@d4198ff8b1317fa5d1f86e5b2bbe9d2d51d139ab # roma-v0.1.0
         env:
           HOME: ${{ steps.environment.outputs.home }}
+          ROMA_DEBUG: "1"
           PATH: ${{ steps.environment.outputs.path }}
         with:
           version: v0.1.0-alpha.5
