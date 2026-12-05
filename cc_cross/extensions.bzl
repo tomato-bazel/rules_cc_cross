@@ -44,7 +44,7 @@ def _cc_cross_impl(module_ctx):
             if key in seen and seen[key] != tag.version:
                 fail("cc_cross.toolchain: target {} requested at two " +
                      "versions ({} vs {}). Pin one in the root module."
-                     .format(key, seen[key], tag.version))
+                         .format(key, seen[key], tag.version))
             seen[key] = tag.version
 
     for target, version in seen.items():
@@ -52,7 +52,9 @@ def _cc_cross_impl(module_ctx):
             fail("cc_cross: unknown ARM GNU Toolchain version {!r}. " +
                  "Known: {}. Add it to known_versions.bzl or pin a " +
                  "supported version.".format(
-                     version, sorted(KNOWN_ARM_GNU_VERSIONS.keys())))
+                     version,
+                     sorted(KNOWN_ARM_GNU_VERSIONS.keys()),
+                 ))
         arm_gnu_toolchain(
             name = "arm_gnu_" + target.replace("-", "_"),
             target = target,

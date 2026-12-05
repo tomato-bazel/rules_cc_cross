@@ -8,16 +8,26 @@ prefix), and a couple of always-on flag sets (`-ffreestanding`,
 linker scripts via target-level `linkopts`, so we don't impose one.
 """
 
-load("@rules_cc//cc:cc_toolchain_config_lib.bzl",
-     "feature", "flag_group", "flag_set", "tool_path")
-load("@rules_cc//cc:action_names.bzl",
-     "ASSEMBLE_ACTION_NAME",
-     "CPP_COMPILE_ACTION_NAME",
-     "CPP_LINK_EXECUTABLE_ACTION_NAME",
-     "CPP_LINK_STATIC_LIBRARY_ACTION_NAME",
-     "C_COMPILE_ACTION_NAME",
-     "LINKSTAMP_COMPILE_ACTION_NAME")
-load("@rules_cc//cc:defs.bzl", "CcToolchainConfigInfo", "cc_common")
+load(
+    "@rules_cc//cc:action_names.bzl",
+    "ASSEMBLE_ACTION_NAME",
+    "CPP_COMPILE_ACTION_NAME",
+    "CPP_LINK_EXECUTABLE_ACTION_NAME",
+    "CPP_LINK_STATIC_LIBRARY_ACTION_NAME",
+    "C_COMPILE_ACTION_NAME",
+    "LINKSTAMP_COMPILE_ACTION_NAME",
+)
+load(
+    "@rules_cc//cc:cc_toolchain_config_lib.bzl",
+    "feature",
+    "flag_group",
+    "flag_set",
+    "tool_path",
+)
+load("@rules_cc//cc:defs.bzl", "CcToolchainConfigInfo", "cc_common", _cc_toolchain = "cc_toolchain")
+
+# Generated ARM repositories load through this module's dependency mapping.
+cc_toolchain = _cc_toolchain
 
 _ALL_C_COMPILE = [
     C_COMPILE_ACTION_NAME,
@@ -38,6 +48,7 @@ def _builtin_include_dirs(ctx):
     triple = ctx.attr.target_system_name
     gccv = ctx.attr.gcc_version
     sysroot = ctx.attr.sysroot
+
     # Construct absolute exec-root-relative paths directly. Paths
     # are listed without a leading `%...%` prefix so they're treated
     # as absolute by `_resolve_include_dir`. The cc_toolchain
