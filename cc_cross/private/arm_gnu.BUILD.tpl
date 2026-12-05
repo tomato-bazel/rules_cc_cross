@@ -2,12 +2,9 @@
 
 load(
     "@rules_cc_cross//cc_cross/private:cc_toolchain_config.bzl",
+    "cc_toolchain",
     "cross_cc_toolchain_config",
 )
-
-# Generated repo doesn't inherit @rules_cc visibility from our
-# bazel_dep graph — use the canonical name.
-load("@@rules_cc+//cc:defs.bzl", "cc_toolchain")
 
 package(default_visibility = ["//visibility:public"])
 
