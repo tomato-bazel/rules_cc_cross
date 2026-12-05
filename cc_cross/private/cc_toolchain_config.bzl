@@ -17,7 +17,10 @@ load("@rules_cc//cc:action_names.bzl",
      "CPP_LINK_STATIC_LIBRARY_ACTION_NAME",
      "C_COMPILE_ACTION_NAME",
      "LINKSTAMP_COMPILE_ACTION_NAME")
-load("@rules_cc//cc:defs.bzl", "CcToolchainConfigInfo", "cc_common")
+load("@rules_cc//cc:defs.bzl", "CcToolchainConfigInfo", "cc_common", _cc_toolchain = "cc_toolchain")
+
+# Generated ARM repositories load through this module's dependency mapping.
+cc_toolchain = _cc_toolchain
 
 _ALL_C_COMPILE = [
     C_COMPILE_ACTION_NAME,
