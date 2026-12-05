@@ -8,7 +8,7 @@ should produce an ELF that:
 reports as `ELF 64-bit LSB executable, ARM aarch64`.
 """
 
-load("@platforms//host:constraints.bzl", "HOST_CONSTRAINTS")
+load("@rules_cc//cc:defs.bzl", "cc_binary")
 
 package(default_visibility = ["//visibility:public"])
 
