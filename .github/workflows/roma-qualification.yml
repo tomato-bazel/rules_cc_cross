@@ -85,9 +85,7 @@ jobs:
               missing=1
               continue
             fi
-            description=$(file -b "$products/$artifact")
-            printf "%s\n" "$description"
-            grep -Eq "^ELF 64-bit LSB executable, ARM aarch64" <<< "$description"
+            bash .github/roma-qualification/verify-aarch64-elf.sh "$products/$artifact"
             (cd "$products" && sha256sum "$artifact") >> "$manifest"
           done
           test "$missing" -eq 0
@@ -147,9 +145,7 @@ jobs:
               missing=1
               continue
             fi
-            description=$(file -b "$products/$artifact")
-            printf "%s\n" "$description"
-            grep -Eq "^ELF 64-bit LSB executable, ARM aarch64" <<< "$description"
+            bash .github/roma-qualification/verify-aarch64-elf.sh "$products/$artifact"
             (cd "$products" && sha256sum "$artifact") >> "$manifest"
           done
           test "$missing" -eq 0
