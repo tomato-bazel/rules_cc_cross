@@ -62,9 +62,11 @@ jobs:
             https://bcr.bazel.build
           build-args: |
             --platform=//examples/aarch64_hello:aarch64_none_elf
+            --exec-platform=//examples/aarch64_hello:linux_x86_64_exec
             //examples/aarch64_hello:hello
           test-args: |
             --platform=//examples/aarch64_hello:aarch64_none_elf
+            --exec-platform=//examples/aarch64_hello:linux_x86_64_exec
             //examples/aarch64_hello/...
       - name: Capture roma qualification evidence
         if: always()
@@ -83,7 +85,9 @@ jobs:
               missing=1
               continue
             fi
-            file -b "$products/$artifact" | grep -Eq "^ELF 64-bit LSB executable, ARM aarch64"
+            description=$(file -b "$products/$artifact")
+            printf "%s\n" "$description"
+            grep -Eq "^ELF 64-bit LSB executable, ARM aarch64" <<< "$description"
             (cd "$products" && sha256sum "$artifact") >> "$manifest"
           done
           test "$missing" -eq 0
@@ -143,7 +147,9 @@ jobs:
               missing=1
               continue
             fi
-            file -b "$products/$artifact" | grep -Eq "^ELF 64-bit LSB executable, ARM aarch64"
+            description=$(file -b "$products/$artifact")
+            printf "%s\n" "$description"
+            grep -Eq "^ELF 64-bit LSB executable, ARM aarch64" <<< "$description"
             (cd "$products" && sha256sum "$artifact") >> "$manifest"
           done
           test "$missing" -eq 0
