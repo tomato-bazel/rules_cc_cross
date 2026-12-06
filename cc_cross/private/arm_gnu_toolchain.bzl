@@ -26,6 +26,7 @@ _TARGET_CPU = {
 def _resolve_host(rctx):
     os = rctx.os.name.lower()
     cpu = rctx.os.arch.lower()
+
     # repository_ctx.os.arch reports "arm64" on macOS and "amd64" on
     # some Linux distros. Normalize to (aarch64, x86_64).
     if cpu in ("arm64",):
