@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 # Cancel in-flight runs when a new commit lands on the same ref.
 concurrency:
@@ -15,6 +14,11 @@ permissions:
   contents: read
 
 jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+    with:
+      targets: //docs/...
+
   test:
     name: Bazel cross-compile (${{ matrix.os }})
     if: github.event_name == 'pull_request'
@@ -38,9 +42,10 @@ jobs:
           registries=(--registry=https://registry.tbzl.dev --registry=https://bcr.bazel.build)
           bazel build "${registries[@]}" --platforms="$platform" //examples/aarch64_hello:hello
           bash .github/scripts/verify-aarch64-elf.sh bazel-bin/examples/aarch64_hello/hello
-          tests=$(bazel query "${registries[@]}" 'tests(//...)')
+          # The tests in //docs run on the host; the rules job covers them.
+          tests=$(bazel query "${registries[@]}" 'tests(//... - //docs/...)')
           if [[ -n "$tests" ]]; then
-            bazel test "${registries[@]}" --platforms="$platform" //... --test_output=errors
+            bazel test "${registries[@]}" --platforms="$platform" --test_output=errors -- //... -//docs/...
           fi
 
   roma:
@@ -109,18 +114,17 @@ jobs:
           test-args: |
             --platform=//examples/aarch64_hello:aarch64_none_elf
             ${{ matrix.exec-platform }}
-            //...
+            //examples/...
       - name: Verify AArch64 ELF
         run: bash .github/scripts/verify-aarch64-elf.sh roma-out/bin/examples/aarch64_hello/hello
 
-  buildifier:
-    name: buildifier lint
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, test, roma]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: install buildifier
-        run: |
-          curl -fsSL -o /usr/local/bin/buildifier \
-            https://github.com/bazelbuild/buildtools/releases/download/v7.3.1/buildifier-linux-amd64
-          chmod +x /usr/local/bin/buildifier
-      - run: buildifier --mode=check --lint=warn -r .
+      - uses: tomato-bazel/setup-tbzl/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}
+          may-skip: roma test
